@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}Новая сделка{% else %}Сделка #{{ deal.id }}{% endif %}{% endblock %}
+{% block body %}
+<h1 class="h3 fw-bold mb-4">{% if mode == 'create' %}Новая сделка{% else %}Редактирование сделки{% endif %}</h1>
+<form method="post" class="crm-panel p-4 p-lg-5">
+  <div class="mb-3">
+    <label class="form-label">Клиент (необязательно)</label>
+    <select class="form-select" name="client_id">
+      <option value="">— нет —</option>
+      {% for c in clients %}
+      <option value="{{ c.id }}" {% if deal and deal.client_id == c.id %}selected{% endif %}>#{{ c.id }} {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Название *</label>
+    <input class="form-control" name="title" required value="{{ deal.title if deal else '' }}">
+  </div>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Сумма</label>
+      <input class="form-control" type="text" name="amount" value="{{ deal.amount if deal else '0' }}">
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Валюта</label>
+      <input class="form-control" name="currency" value="{{ deal.currency if deal else 'RUB' }}">
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Статус</label>
+      <select class="form-select" name="status">
+        {% set st = deal.status if deal else 'new' %}
+        {% for s in ['new','negotiation','won','lost','cancelled'] %}
+        <option value="{{ s }}" {% if st == s %}selected{% endif %}>{{ ru_deal_status(s) }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text">В базе хранятся коды (new, won…); в интерфейсе — по-русски.</div>
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Ожидаемое закрытие (YYYY-MM-DD)</label>
+    <input class="form-control" name="expected_close" value="{{ deal.expected_close if deal and deal.expected_close else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Заметки</label>
+    <textarea class="form-control" name="notes" rows="3">{{ deal.notes if deal else '' }}</textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a class="btn btn-secondary" href="{{ url_for('deals_list') }}">Отмена</a>
+</form>
+{% endblock %}

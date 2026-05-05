@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'create' %}Новая задача{% else %}Задача #{{ task.id }}{% endif %}{% endblock %}
+{% block body %}
+<h1 class="h3 fw-bold mb-4">{% if mode == 'create' %}Новая задача{% else %}Редактирование задачи{% endif %}</h1>
+<form method="post" class="crm-panel p-4 p-lg-5">
+  <div class="mb-3">
+    <label class="form-label">Клиент</label>
+    <select class="form-select" name="client_id">
+      <option value="">—</option>
+      {% for c in clients %}
+      <option value="{{ c.id }}" {% if task and task.client_id == c.id %}selected{% endif %}>#{{ c.id }} {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Сделка</label>
+    <select class="form-select" name="deal_id">
+      <option value="">—</option>
+      {% for d in deals %}
+      <option value="{{ d.id }}" {% if task and task.deal_id == d.id %}selected{% endif %}>#{{ d.id }} {{ d.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Заголовок *</label>
+    <input class="form-control" name="title" required value="{{ task.title if task else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Описание</label>
+    <textarea class="form-control" name="description" rows="3">{{ task.description if task else '' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Срок (ISO / текст)</label>
+    <input class="form-control" name="due_date" value="{{ task.due_date if task and task.due_date else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Выполнено</label>
+    <select class="form-select" name="done">
+      <option value="0" {% if not task or not task.done %}selected{% endif %}>Нет</option>
+      <option value="1" {% if task and task.done %}selected{% endif %}>Да</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a class="btn btn-secondary" href="{{ url_for('tasks_list') }}">Отмена</a>
+</form>
+{% endblock %}

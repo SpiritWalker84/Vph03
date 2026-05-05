@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Настройки Google{% endblock %}
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-2">Выгрузка отчётов в Google</h1>
+  <p class="crm-page-lead mb-0 text-muted">
+  Пути к JSON задаются относительно корня проекта или абсолютными. Если поля пустые, подставляются файлы из корня и из <code>data/</code>
+  (ключи в Docker обычно в <code>data/</code>): один <code>credentials.json</code> или один <code>client_secret*.json</code> для OAuth,
+  один JSON с <code>"type": "service_account"</code> для робота Sheets; также учитываются <code>GOOGLE_APPLICATION_CREDENTIALS</code> и <code>GOOGLE_OAUTH_CLIENT_SECRET_JSON</code>.
+  <strong>Создание новой таблицы</strong> всегда идёт от вашего аккаунта через OAuth (Drive); робот только <strong>записывает данные</strong> в уже созданный файл — расшарьте файл или папку на email сервисного аккаунта из JSON ключа.
+  В Docker без браузера положите в <code>data/token.pickle</code> токен после локального входа <em>или</em> задайте в <code>.env</code> переменную <code>GOOGLE_OAUTH_REFRESH_TOKEN</code> (получить: <code>python -m google_integration.google_drive_crud oauth-export-refresh-token</code> на машине с браузером).
+  Поле <strong>ID папки</strong> — необязательно: новый файл будет создан внутри этой папки на <em>вашем</em> Drive (права у OAuth-пользователя).
+  </p>
+</div>
+<form method="post" class="crm-panel p-4 p-lg-5">
+  <div class="mb-3">
+    <label class="form-label">JSON сервисного аккаунта</label>
+    <div class="input-group">
+      <input class="form-control" name="service_account_json" id="service_account_json"
+             value="{{ settings.service_account_json }}" placeholder="/path/to/sa.json">
+      <button class="btn btn-outline-secondary" type="button" onclick="pasteField('service_account_json')">Вставить</button>
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">JSON OAuth-клиента (Desktop)</label>
+    <div class="input-group">
+      <input class="form-control" name="oauth_client_json" id="oauth_client_json"
+             value="{{ settings.oauth_client_json }}" placeholder="/path/to/client_secret….json">
+      <button class="btn btn-outline-secondary" type="button" onclick="pasteField('oauth_client_json')">Вставить</button>
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Путь к token.pickle (OAuth)</label>
+    <input class="form-control" name="token_pickle" value="{{ settings.token_pickle }}" placeholder="data/token.pickle">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">ID папки Google Drive (фрагмент URL после …/folders/)</label>
+    <div class="input-group">
+      <input class="form-control" name="folder_id" id="folder_id" value="{{ settings.folder_id }}" placeholder="необязательно — папка на вашем Drive для нового файла">
+      <button class="btn btn-outline-secondary" type="button" onclick="pasteField('folder_id')">Вставить из буфера</button>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+</form>
+<script>
+async function pasteField(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  try {
+    let t = (await navigator.clipboard.readText() || "").trim();
+    if (id === "folder_id" && t.includes("/folders/")) {
+      const m = t.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (m) t = m[1];
+    }
+    el.value = t;
+  } catch (e) {
+    alert("Не удалось прочитать буфер. Разрешите доступ сайту или вставьте вручную (Ctrl+V).");
+  }
+}
+</script>
+{% endblock %}

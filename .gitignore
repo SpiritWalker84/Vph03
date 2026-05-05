@@ -3,6 +3,8 @@
 excel-factory*.json
 *-gsa.json
 credentials.json
+client_secret*.json
+token.pickle
 .venv/
 venv/
 __pycache__/
@@ -10,3 +12,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+
+# SQLite мини-CRM
+data/*.db
+data/crm_google_settings.json

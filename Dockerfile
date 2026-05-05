@@ -4,13 +4,17 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV CRM_DATABASE_PATH=/app/data/crm.db
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY src/ /app/src/
+COPY backend/ /app/backend/
+COPY web_crm/ /app/web_crm/
+COPY google_integration/ /app/google_integration/
+COPY data/ /app/data/
 
-EXPOSE 8000
+EXPOSE 8000 5000
 
-# Запуск из каталога src: модули google_sheets_crud, report_service, web.app
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--chdir", "/app/src", "--workers", "2", "web.app:app"]
+# По умолчанию API; для UI переопределите command в compose.
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,12 +1,30 @@
 services:
-  web:
+  api:
     build: .
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "${CRM_API_PORT:-8000}:8000"
     env_file:
       - .env
     environment:
-      # В контейнере ключ монтируется в фиксированный путь (перекрывает значение из .env с хоста).
-      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google-sa.json
+      CRM_DATABASE_PATH: /app/data/crm.db
     volumes:
-      - "${GOOGLE_SA_JSON_HOST:-./excel-factory-495013-9ea43b316c0b.json}:/run/secrets/google-sa.json:ro"
+      - ./data:/app/data
+      - ./backend:/app/backend
+      - ./google_integration:/app/google_integration
+
+  web:
+    build: .
+    command: flask --app web_crm.app:create_app run --host 0.0.0.0 --port 5000
+    ports:
+      - "${CRM_WEB_PORT:-5000}:5000"
+    env_file:
+      - .env
+    environment:
+      CRM_API_BASE_URL: http://api:8000
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-dev-docker-flask-key}
+    volumes:
+      - ./data:/app/data
+      - ./web_crm:/app/web_crm
+      - ./google_integration:/app/google_integration
+    depends_on:
+      - api
